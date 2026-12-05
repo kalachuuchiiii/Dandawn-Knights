@@ -1,15 +1,18 @@
 import pygame
 from common import load_sprite
 from settings import SCREEN_HEIGHT, SCREEN_WIDTH
+from entities.character import Character
 
-
-class Player:
+class Player(Character):
     def __init__(self, player_slot, name, width, height, step_distance, jump_power, design_filename):
-        self.player_slot = player_slot
-        self.name = name
+        y = SCREEN_HEIGHT - height - 10 #10 = PLATFORM HEIGHT
+        x = 5 if player_slot == 'p1' else SCREEN_WIDTH - width - 5
 
-        self.y = SCREEN_HEIGHT - height - 10 #10 = PLATFORM HEIGHT
-        self.x = 5 if player_slot == 'p1' else SCREEN_WIDTH - width - 5
+        super().__init__(name, x, y, width, height, design_filename)
+
+        self.player_slot = player_slot
+        
+       
 
         self.velocity_y = 0
         self.gravity = 0.8
@@ -22,16 +25,7 @@ class Player:
             "left": pygame.K_a if player_slot == 'p1' else pygame.K_LEFT,
         }
         
-        self.width = width
-        self.height = height
-
         self.step_distance = step_distance
-        self.sprite = load_sprite(design_filename, width, height)
-
-        self.rect = pygame.Rect(self.x, self.y, width, height)
-
-    def draw(self, screen):
-        screen.blit(self.sprite, self.rect)
 
     def set_opponent(self, player):
         self.opponent = player
@@ -50,21 +44,33 @@ class Player:
     def resolve_player_collision(self):
         if not self.rect.colliderect(self.opponent.rect):
             return
-        
-        if self.rect.bottom <= self.opponent.rect.top:
-            self.rect.bottom = self.opponent.rect.top
-            return
 
-        if self.rect.top >= self.opponent.rect.bottom:
-            self.rect.top = self.opponent.rect.bottom
-            return
+    # Calculate overlap on both axes
+        overlap_x = min(
+        self.rect.right - self.opponent.rect.left,
+        self.opponent.rect.right - self.rect.left
+        )
 
+        overlap_y = min(
+        self.rect.bottom - self.opponent.rect.top,
+        self.opponent.rect.bottom - self.rect.top
+        )
 
-        if self.rect.centerx < self.opponent.rect.centerx:
-            self.rect.right = self.opponent.rect.left
+    # Resolve horizontal collision
+        if overlap_x < overlap_y:
+            if self.rect.centerx < self.opponent.rect.centerx:
+                self.rect.right = self.opponent.rect.left
+            else:
+                self.rect.left = self.opponent.rect.right
+
+    # Resolve vertical collision
         else:
-            self.rect.left = self.opponent.rect.right
-
+            if self.rect.centery < self.opponent.rect.centery:
+                self.rect.bottom = self.opponent.rect.top
+                self.is_grounded = True
+            else:
+                self.rect.top = self.opponent.rect.bottom
+                self.is_grounded = True
 
     
 

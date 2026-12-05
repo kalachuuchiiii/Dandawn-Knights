@@ -28,3 +28,8 @@ p2_ingame_state = {
         "left": pygame.K_LEFT,
     },
 }
+
+p1 = None
+p2 = None
+mode = 'option'
+select_turn = 'p1'

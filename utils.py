@@ -18,7 +18,7 @@ def is_element_within_bounds(pos, size):
 
 
 def create_player(name, player_slot):
-    _, width, height, step_distance, jump_power, design_filename = characters[name]
+    _, width, height, step_distance, jump_power, design_filename = characters[name.lower()]
     player = Player(player_slot, name, width, height, step_distance, jump_power, design_filename)
     return player
 
