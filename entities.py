@@ -92,6 +92,7 @@ class PlayerState:
     vy: float = 0
     health: int = 0
     is_grounded: bool = True
+    color: tuple[int, int, int] = (255, 255, 255)   # marker colour: tells the players apart
     rect: pygame.Rect = field(init=False)
 
     # skill state
@@ -225,7 +226,6 @@ class PlayerState:
         if keys[self.controls.jump]:
             self.jump()
 
-    # ---------- drawing ----------
 
     def draw(self, screen: pygame.Surface, opponent):
         image = self.character.image
@@ -233,6 +233,11 @@ class PlayerState:
             image = pygame.transform.flip(image, True, False)
 
         screen.blit(image, self.rect.topleft)
+
+        # colour marker  (P1 = blue, P2 = red)
+        bar = pygame.Rect(self.rect.x, self.rect.bottom + 4, self.rect.width, 5)
+        pygame.draw.rect(screen, (12, 12, 18), bar.inflate(4, 4))
+        pygame.draw.rect(screen, self.color, bar)
 
         for p in self.projectiles:
             p.draw(screen)

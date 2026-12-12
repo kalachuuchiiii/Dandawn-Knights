@@ -15,12 +15,12 @@ pygame.display.set_caption("Dandawn Arena")
 clock = pygame.time.Clock()
 running = True
 
-MUSIC_VOLUME = 0.4   
+MUSIC_VOLUME = 0.4  
 try:
     pygame.mixer.music.load("assets/sounds/littleroot.mp3")
     pygame.mixer.music.set_volume(MUSIC_VOLUME)
-    pygame.mixer.music.play(-1)  
-except pygame.error as e:        
+    pygame.mixer.music.play(-1)   # -1 = loop forever
+except pygame.error as e:         # missing file or no audio device: keep the game running
     print(f"Could not play music: {e}")
 result = None
 
@@ -44,9 +44,9 @@ def start_battle():
     global mode, player_1, player_2
     p1_pick = preparation_state.p1_pick
     p2_pick = preparation_state.p2_pick
-    player_1 = PlayerState(x=20, y=SCREEN_HEIGHT - PLATFORM_HEIGHT - p1_pick.height, character=p1_pick,
+    player_1 = PlayerState(x=20, y=SCREEN_HEIGHT - PLATFORM_HEIGHT - p1_pick.height, character=p1_pick, color=P1_COLOR,
                            controls=Controls(left=pygame.K_a, right=pygame.K_d, jump=pygame.K_w, skills=(pygame.K_v, pygame.K_b)))
-    player_2 = PlayerState(x=SCREEN_WIDTH - p2_pick.width - 20, y=SCREEN_HEIGHT - PLATFORM_HEIGHT - p2_pick.height, character=p2_pick,
+    player_2 = PlayerState(x=SCREEN_WIDTH - p2_pick.width - 20, y=SCREEN_HEIGHT - PLATFORM_HEIGHT - p2_pick.height, character=p2_pick, color=P2_COLOR,
                            controls=Controls(left=pygame.K_LEFT, right=pygame.K_RIGHT, jump=pygame.K_UP, skills=(pygame.K_o, pygame.K_p)))
     mode = 'battle'
 
@@ -103,7 +103,7 @@ while running:
                     start_battle()
             elif mode == 'game_over':
                 if event.key == pygame.K_RETURN:
-                    start_battle()                   # rematch, same characters
+                    start_battle()                  
                 elif event.key == pygame.K_ESCAPE:
                     preparation_state = None
                     mode = 'menu'
@@ -133,7 +133,7 @@ while running:
         check_game_over()
 
     elif mode == 'game_over':
-        player_1.draw(screen, player_2)              # frozen final frame, no listen/update
+        player_1.draw(screen, player_2)          
         player_2.draw(screen, player_1)
         draw_hud(screen, player_1, player_2)
         draw_game_over(screen, *result)
