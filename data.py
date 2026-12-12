@@ -15,7 +15,7 @@ toilet = Skill(
     cooldown_ms=2200,
     damage=30,
     projectile_speed=5,
-    projectile_vy=-11,
+    projectile_vy=-12,
     duration_ms=2200,
     image=load_frame(('sprites', 'toilet.png'), 100, 100),
 )
@@ -26,7 +26,7 @@ log = Skill(
     cooldown_ms=2500,
     damage=35,
     projectile_speed=4,
-    projectile_vy=-10,
+    projectile_vy=-12,
     duration_ms=2500,
     image=load_frame(('sprites', 'log.png'), 100, 100),
 )
@@ -48,7 +48,7 @@ fish = Skill(
     cooldown_ms=1800,
     damage=30,
     projectile_speed=6,
-    projectile_vy=-12,
+    projectile_vy=-14,
     duration_ms=2000,
     image=load_frame(('sprites', 'fish.png'), 100, 100),
 )
@@ -59,7 +59,7 @@ bag = Skill(
     cooldown_ms=2500,
     damage=25,
     projectile_speed=4,
-    projectile_vy=-11,
+    projectile_vy=-12,
     duration_ms=2500,
     image=load_frame(('sprites', 'bag.png'), 100, 100),
 )
@@ -70,7 +70,7 @@ cow = Skill(
     cooldown_ms=3000,
     damage=35,
     projectile_speed=3.5,
-    projectile_vy=-10,
+    projectile_vy=-12,
     duration_ms=3000,
     image=load_frame(('sprites', 'cow.png'), 100, 100),
 )

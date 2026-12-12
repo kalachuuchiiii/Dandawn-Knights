@@ -14,6 +14,14 @@ from common import load_frame
 pygame.display.set_caption("Dandawn Arena")
 clock = pygame.time.Clock()
 running = True
+
+MUSIC_VOLUME = 0.4   
+try:
+    pygame.mixer.music.load("assets/sounds/littleroot.mp3")
+    pygame.mixer.music.set_volume(MUSIC_VOLUME)
+    pygame.mixer.music.play(-1)  
+except pygame.error as e:        
+    print(f"Could not play music: {e}")
 result = None
 
 default_map = load_frame(('images', 'jungle.jpg'), SCREEN_WIDTH, SCREEN_HEIGHT)
@@ -95,7 +103,7 @@ while running:
                     start_battle()
             elif mode == 'game_over':
                 if event.key == pygame.K_RETURN:
-                    start_battle()                  
+                    start_battle()                   # rematch, same characters
                 elif event.key == pygame.K_ESCAPE:
                     preparation_state = None
                     mode = 'menu'
