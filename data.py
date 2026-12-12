@@ -4,11 +4,6 @@ from common import load_frame
 from entities import Character, Skill
 from settings import SCREEN_WIDTH, SCREEN_HEIGHT, PLATFORM_HEIGHT
 
-
-# PROJECTILE SKILLS
-
-
-# PROJECTILE SKILLS
 toilet = Skill(
     name="Toilet",
     kind='projectile',
@@ -47,8 +42,8 @@ fish = Skill(
     kind='projectile',
     cooldown_ms=1800,
     damage=30,
-    projectile_speed=6,
-    projectile_vy=-14,
+    projectile_speed=5,
+    projectile_vy=-12,
     duration_ms=2000,
     image=load_frame(('sprites', 'fish.png'), 100, 100),
 )
@@ -67,12 +62,12 @@ bag = Skill(
 cow = Skill(
     name="Cow",
     kind='projectile',
-    cooldown_ms=3000,
+    cooldown_ms=2500,
     damage=35,
     projectile_speed=3.5,
     projectile_vy=-12,
     duration_ms=3000,
-    image=load_frame(('sprites', 'cow.png'), 100, 100),
+    image=load_frame(('sprites', 'cow.png'), 100, 90),
 )
 
 meteor = Skill(
