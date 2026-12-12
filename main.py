@@ -1,107 +1,136 @@
 import pygame
 pygame.init()
-from settings import SCREEN_WIDTH, SCREEN_HEIGHT
+from settings import SCREEN_WIDTH, SCREEN_HEIGHT, PLATFORM_HEIGHT
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
-import pygame_widgets
+
+from hud import draw_hud, draw_game_over, P1_COLOR, P2_COLOR, WHITE
+from screens import MenuScreen, SelectScreen
+from data import characters, character_large_icons
+from state import mode, player_1, player_2, preparation_state
+from entities import Controls, PlayerState, PreparationState
+from common import load_frame
 
 
-from features.home.components.start_button import create_start_button, create_pvp_button
-from utils import create_player
-from common import load_sprite, load_gif
-from data import characters, character_instances
-from entities.character import Character
-from state import p1, p2, mode, select_turn
-
-
-running = True
-
-pygame.display.set_caption("VS DANDO")
+pygame.display.set_caption("Dandawn Arena")
 clock = pygame.time.Clock()
+running = True
+result = None
 
-background_frames = load_gif("assets/gifs/mainbg.gif")
-current_frame = 0
-last_update = pygame.time.get_ticks()
-frame_delay = 60  # milliseconds
+default_map = load_frame(('images', 'jungle.jpg'), SCREEN_WIDTH, SCREEN_HEIGHT)
+
+menu_screen = MenuScreen()
+select_screen = SelectScreen(characters, character_large_icons)
 
 
+def open_preparation():
+    global mode, preparation_state
+    preparation_state = PreparationState()
+    mode = 'preparation'
 
-def on_pvp_click():
-    global mode
-    mode = 'select-character'
 
-def on_start_click():
-    global mode
-    mode = 'game'
+def both_picked() -> bool:
+    return bool(preparation_state and preparation_state.p1_pick and preparation_state.p2_pick)
 
-pvp_button = create_pvp_button(screen, on_pvp_click)
-pvp_button.hide()
-start_button = create_start_button(screen, on_start_click)
-start_button.hide()
+
+def start_battle():
+    global mode, player_1, player_2
+    p1_pick = preparation_state.p1_pick
+    p2_pick = preparation_state.p2_pick
+    player_1 = PlayerState(x=20, y=SCREEN_HEIGHT - PLATFORM_HEIGHT - p1_pick.height, character=p1_pick,
+                           controls=Controls(left=pygame.K_a, right=pygame.K_d, jump=pygame.K_w, skills=(pygame.K_v, pygame.K_b)))
+    player_2 = PlayerState(x=SCREEN_WIDTH - p2_pick.width - 20, y=SCREEN_HEIGHT - PLATFORM_HEIGHT - p2_pick.height, character=p2_pick,
+                           controls=Controls(left=pygame.K_LEFT, right=pygame.K_RIGHT, jump=pygame.K_UP, skills=(pygame.K_o, pygame.K_p)))
+    mode = 'battle'
+
+
+def check_game_over():
+    global mode, result
+    p1_dead = player_1.health <= 0
+    p2_dead = player_2.health <= 0
+    if not (p1_dead or p2_dead):
+        return
+
+    if p1_dead and p2_dead:                      # both hit on the same frame
+        result = ("DRAW", WHITE, "")
+    elif p2_dead:
+        result = ("PLAYER 1 WINS", P1_COLOR, player_1.character.name.upper())
+    else:
+        result = ("PLAYER 2 WINS", P2_COLOR, player_2.character.name.upper())
+
+    player_1.projectiles.clear()
+    player_2.projectiles.clear()
+    mode = 'game_over'
+
 
 while running:
     events = pygame.event.get()
-    
-    
+    keys = pygame.key.get_pressed()
+    mouse = pygame.mouse.get_pos()
 
     for event in events:
         if event.type == pygame.QUIT:
             running = False
-        elif event.type == pygame.MOUSEBUTTONDOWN:
-            if event.button == 1:
-                for value in character_instances:
-                    if value.rect.collidepoint(event.pos):
-                        if select_turn == 'p1':
-                            p1 = create_player(value.name, 'p1')
-                            select_turn = 'p2'
-                        elif select_turn == 'p2':
-                            p2 = create_player(value.name, 'p2')
-                            select_turn = 'p1'
-                            
 
-    screen.fill((0, 0, 0))
-    current_time = pygame.time.get_ticks()
+        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            if mode == 'menu':
+                action = menu_screen.click(event.pos)
+                if action == 'pvp':
+                    open_preparation()
+                elif action == 'quit':
+                    running = False
+            elif mode == 'preparation':
+                action = select_screen.click(event.pos, preparation_state)
+                if action == 'start':
+                    start_battle()
+                elif action == 'back':
+                    mode = 'menu'
+                elif action == 'clear':
+                    preparation_state = PreparationState()
 
-    if current_time - last_update >= frame_delay:
-        current_frame = (current_frame + 1) % len(background_frames)
-        last_update = current_time
+        elif event.type == pygame.KEYDOWN:
+            if mode == 'preparation':
+                if event.key == pygame.K_ESCAPE:
+                    mode = 'menu'
+                elif event.key == pygame.K_RETURN and both_picked():
+                    start_battle()
+            elif mode == 'game_over':
+                if event.key == pygame.K_RETURN:
+                    start_battle()                  
+                elif event.key == pygame.K_ESCAPE:
+                    preparation_state = None
+                    mode = 'menu'
 
-    screen.blit(background_frames[current_frame], (0, 0))
+        if mode == 'battle' and player_1 and player_2:
+            player_1.handle_event(event, player_2)
+            player_2.handle_event(event, player_1)
 
+    screen.blit(default_map, (0, 0))
 
-    if mode == 'game' and p1 and p2:
-        start_button.hide()
-        keys = pygame.key.get_pressed()
-        p1.set_opponent(p2)
-        p2.set_opponent(p1)
-        p1.draw(screen)
-        p2.draw(screen)
+    if mode == 'menu':
+        menu_screen.draw(screen, mouse)
 
-        p1.listen(screen.get_rect(), keys)
-        p2.listen(screen.get_rect(), keys)
+    elif mode == 'preparation':
+        select_screen.draw(screen, preparation_state, mouse)
 
-    elif mode == 'select-character':
-        pvp_button.hide()
-  
-        if p1:
-            screen.blit(load_sprite(p1.design_filename, p1.width * 4, p1.height * 4), (0, 0))
+    elif mode == 'battle':
+        player_1.listen(keys)
+        player_2.listen(keys)
 
-        if p2: 
-            screen.blit(load_sprite(p2.design_filename, p2.width * 4, p2.height * 4), (SCREEN_WIDTH - p2.width * 4, 0))
-        if p1 and p2:
-            start_button.show()
-        
-        for character in character_instances:
-            character.draw(screen)
+        player_1.update(screen, player_2)
+        player_2.update(screen, player_1)
 
-    elif mode == 'option':
-        pvp_button.show()
+        player_1.draw(screen, player_2)
+        player_2.draw(screen, player_1)
+        draw_hud(screen, player_1, player_2)
+        check_game_over()
 
-        
-
-    pygame_widgets.update(events)
+    elif mode == 'game_over':
+        player_1.draw(screen, player_2)              # frozen final frame, no listen/update
+        player_2.draw(screen, player_1)
+        draw_hud(screen, player_1, player_2)
+        draw_game_over(screen, *result)
 
     pygame.display.flip()
     clock.tick(120)
 
 pygame.quit()
-

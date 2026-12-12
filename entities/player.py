@@ -1,5 +1,4 @@
-import pygame
-from common import load_sprite
+import pygame 
 from settings import SCREEN_HEIGHT, SCREEN_WIDTH
 from entities.character import Character
 

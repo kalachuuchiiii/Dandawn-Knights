@@ -1,4 +1,4 @@
-import pygame_widgets
+
 from pygame_widgets.button import Button
 from constants import BUTTON_WIDTH, BUTTON_HEIGHT, X_CENTER, Y_CENTER
 

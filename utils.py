@@ -22,3 +22,5 @@ def create_player(name, player_slot):
     player = Player(player_slot, name, width, height, step_distance, jump_power, design_filename)
     return player
 
+
+

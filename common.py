@@ -3,13 +3,22 @@ from pathlib import Path
 from PIL import Image, ImageSequence
 from settings import SCREEN_HEIGHT, SCREEN_WIDTH
 
-def load_sprite(filename, width, height):
+def load_frame(filenames: tuple[str, ...], width: int, height: int):
   BASE_DIR = Path(__file__).resolve().parent
-  sprite = pygame.image.load(BASE_DIR / "assets" / "images" / filename).convert_alpha()
-  sprite = pygame.transform.smoothscale(sprite, (width, height))
+  a, b = filenames
+  sprite = pygame.image.load(BASE_DIR / "assets" / a / b ).convert_alpha()
+  sprite = pygame.transform.scale(sprite, (width, height))
   return sprite
 
-  from PIL import Image, ImageSequence
+def get_sprite_size_by_filename(filename: str):
+    sizes: tuple[int, ...] = tuple(map(int, filename.replace('.png', '').split('-')[1].split('x')))
+
+    #(width, height)
+    return sizes 
+
+
+def load_sprites(sprites: tuple[str, ...]):
+    return tuple(map(lambda sprite: load_frame(('sprites', sprite), *get_sprite_size_by_filename(sprite)), sprites))
 
 def load_gif(filename):
     gif = Image.open(filename)
